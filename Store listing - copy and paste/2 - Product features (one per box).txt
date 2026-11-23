@@ -1,0 +1,10 @@
+﻿Interactive storage map of any drive or folder
+Content-based duplicate finder that never relies on file names
+Large-file finder with size, type and age filters
+One-click organisation with full preview and undo
+Deletions go to the Recycle Bin, never permanently
+Windows and app folders are protected automatically
+Works offline - no account, no tracking, no uploads
+Light and dark themes that follow Windows
+Exportable storage reports (HTML and CSV)
+One-time Premium purchase - no subscription

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Spaceful.App.Views.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Spaceful.App.ViewModels"
+    xmlns:infra="using:Spaceful.App.Infrastructure"
+    xmlns:controls="using:Spaceful.App.Controls">
+
+    <Page.Resources>
+        <Style x:Key="QuickActionStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="Background" Value="{ThemeResource SpacefulSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource SpacefulStrokeBrush}" />
+            <Setter Property="CornerRadius" Value="{StaticResource SpacefulRadiusLarge}" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="{StaticResource SpacefulContentMaxWidth}" Padding="{StaticResource SpacefulPagePadding}" Spacing="40">
+
+            <!-- Welcome + headline capacity -->
+            <Grid ColumnSpacing="48" RowSpacing="24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{x:Bind ViewModel.Greeting, Mode=OneWay}" Style="{StaticResource SpacefulPageTitleStyle}" />
+                    <TextBlock Style="{StaticResource SpacefulPageSubtitleStyle}"
+                               Text="Here's where your storage stands. Spaceful only scans what you ask it to, and everything stays on this PC." />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Bottom">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{x:Bind ViewModel.FreeText, Mode=OneWay}" Style="{StaticResource SpacefulMetricStyle}" FontSize="36" />
+                        <TextBlock Text="{x:Bind ViewModel.CapacityText, Mode=OneWay}" Style="{StaticResource SpacefulSecondaryStyle}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                    </StackPanel>
+                    <ProgressBar Value="{x:Bind ViewModel.UsedFraction, Mode=OneWay}" Maximum="1" Height="6" MinHeight="6" CornerRadius="3" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Quick actions -->
+            <StackPanel Spacing="12">
+                <TextBlock Text="Start something" Style="{StaticResource SpacefulLabelStyle}" />
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button Style="{StaticResource QuickActionStyle}" Click="AnalyseSystem_Click" AutomationProperties.Name="Analyse drive">
+                        <StackPanel Spacing="8">
+                            <FontIcon Glyph="&#xEB05;" FontSize="18" HorizontalAlignment="Left" Foreground="{ThemeResource SpacefulAccentBrush}" />
+                            <TextBlock Text="Analyse drive" FontWeight="SemiBold" FontSize="14" />
+                            <TextBlock Text="See what fills your system drive" Style="{StaticResource SpacefulCaptionStyle}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="1" Style="{StaticResource QuickActionStyle}" Click="LargeFiles_Click" AutomationProperties.Name="Find large files">
+                        <StackPanel Spacing="8">
+                            <FontIcon Glyph="&#xE7C3;" FontSize="18" HorizontalAlignment="Left" Foreground="{ThemeResource SpacefulAccentBrush}" />
+                            <TextBlock Text="Find large files" FontWeight="SemiBold" FontSize="14" />
+                            <TextBlock Text="The biggest files in your folders" Style="{StaticResource SpacefulCaptionStyle}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" Style="{StaticResource QuickActionStyle}" Click="Duplicates_Click" AutomationProperties.Name="Find duplicates">
+                        <StackPanel Spacing="8">
+                            <FontIcon Glyph="&#xE8C8;" FontSize="18" HorizontalAlignment="Left" Foreground="{ThemeResource SpacefulAccentBrush}" />
+                            <TextBlock Text="Find duplicates" FontWeight="SemiBold" FontSize="14" />
+                            <TextBlock Text="Identical copies wasting space" Style="{StaticResource SpacefulCaptionStyle}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="3" Style="{StaticResource QuickActionStyle}" Click="TidyDownloads_Click" AutomationProperties.Name="Tidy Downloads">
+                        <StackPanel Spacing="8">
+                            <FontIcon Glyph="&#xE896;" FontSize="18" HorizontalAlignment="Left" Foreground="{ThemeResource SpacefulAccentBrush}" />
+                            <TextBlock Text="Tidy Downloads" FontWeight="SemiBold" FontSize="14" />
+                            <TextBlock Text="Preview a cleaner Downloads folder" Style="{StaticResource SpacefulCaptionStyle}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </StackPanel>
+
+            <!-- Drives + breakdown -->
+            <Grid ColumnSpacing="48">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Drives" Style="{StaticResource SpacefulSectionTitleStyle}" />
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.Drives}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DriveOption">
+                                <StackPanel Spacing="6" Padding="0,8">
+                                    <Grid>
+                                        <TextBlock Text="{x:Bind Title}" Style="{StaticResource SpacefulCellStyle}" />
+                                        <TextBlock Text="{x:Bind Detail}" Style="{StaticResource SpacefulCaptionStyle}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <ProgressBar Value="{x:Bind UsedFraction}" Maximum="1" Height="4" MinHeight="4" CornerRadius="2" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Spacing="14">
+                    <TextBlock Text="What's using space" Style="{StaticResource SpacefulSectionTitleStyle}" />
+                    <StackPanel Spacing="14" Visibility="{x:Bind ViewModel.HasBreakdown, Mode=OneWay}">
+                        <controls:SegmentBar x:Name="BreakdownBar" Height="10" />
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.Breakdown}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CategoryRow">
+                                    <Grid ColumnSpacing="10" Padding="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="56" />
+                                        </Grid.ColumnDefinitions>
+                                        <Ellipse Width="8" Height="8" Fill="{x:Bind Swatch}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Name}" Style="{StaticResource SpacefulCellStyle}" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind SizeText}" Style="{StaticResource SpacefulCellNumberStyle}" />
+                                        <TextBlock Grid.Column="3" Text="{x:Bind PercentText}" Style="{StaticResource SpacefulCellNumberStyle}" Foreground="{ThemeResource SpacefulTextTertiaryBrush}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{x:Bind ViewModel.BreakdownCaption, Mode=OneWay}" Style="{StaticResource SpacefulCaptionStyle}" />
+                    </StackPanel>
+                    <StackPanel Spacing="10" Visibility="{x:Bind infra:Fmt.Hide(ViewModel.HasBreakdown), Mode=OneWay}">
+                        <TextBlock Style="{StaticResource SpacefulSecondaryStyle}"
+                                   Text="Analyse a drive to see how much space documents, photos, videos and apps take up. It reads file sizes only and usually takes a minute or two." />
+                        <Button Content="Analyse system drive" Click="AnalyseSystem_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- Recents -->
+            <Grid ColumnSpacing="48">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Recently analysed" Style="{StaticResource SpacefulSectionTitleStyle}" />
+                    <TextBlock Text="Folders and drives you analyse will appear here." Style="{StaticResource SpacefulSecondaryStyle}"
+                               Visibility="{x:Bind infra:Fmt.Hide(ViewModel.HasRecentAnalyses), Mode=OneWay}" />
+                    <ListView ItemsSource="{x:Bind ViewModel.RecentAnalyses}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="RecentAnalysis_ItemClick"
+                              ItemContainerStyle="{StaticResource SpacefulListItemStyle}" Margin="-12,0,0,0">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RecentAnalysisRow">
+                                <Grid ColumnSpacing="12" Padding="0,8" ToolTipService.ToolTip="{x:Bind Path}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xEB05;" FontSize="14" Foreground="{ThemeResource SpacefulTextSecondaryBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="1">
+                                        <TextBlock Text="{x:Bind Name}" Style="{StaticResource SpacefulCellStyle}" />
+                                        <TextBlock Text="{x:Bind Detail}" Style="{StaticResource SpacefulCaptionStyle}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{x:Bind When}" Style="{StaticResource SpacefulCaptionStyle}" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="8">
+                    <TextBlock Text="Recent locations" Style="{StaticResource SpacefulSectionTitleStyle}" />
+                    <TextBlock Text="Folders you open in Explore will appear here." Style="{StaticResource SpacefulSecondaryStyle}"
+                               Visibility="{x:Bind infra:Fmt.Hide(ViewModel.HasRecentLocations), Mode=OneWay}" />
+                    <ListView ItemsSource="{x:Bind ViewModel.RecentLocations}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="RecentLocation_ItemClick"
+                              ItemContainerStyle="{StaticResource SpacefulListItemStyle}" Margin="-12,0,0,0">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RecentLocationRow">
+                                <Grid ColumnSpacing="12" Padding="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE8B7;" FontSize="14" Foreground="{ThemeResource SpacefulTextSecondaryBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="1">
+                                        <TextBlock Text="{x:Bind Name}" Style="{StaticResource SpacefulCellStyle}" />
+                                        <TextBlock Text="{x:Bind Path}" Style="{StaticResource SpacefulCaptionStyle}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{x:Bind When}" Style="{StaticResource SpacefulCaptionStyle}" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

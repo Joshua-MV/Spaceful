@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Spaceful.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Spaceful">
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Custom title bar: brand on the left, licence state beside it. -->
+        <Grid x:Name="AppTitleBar" Padding="18,0,0,0" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Image Source="ms-appx:///Assets/SpacefulMark.png" Width="18" Height="18" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="Spaceful" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                       Foreground="{ThemeResource SpacefulTextPrimaryBrush}" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="4,0,0,0">
+                <Button x:Name="LicenseButton" Click="LicenseButton_Click" Padding="9,2,9,3" MinHeight="0" CornerRadius="10"
+                        BorderThickness="0" Background="{ThemeResource SpacefulPillBrush}"
+                        ToolTipService.ToolTip="Spaceful Premium" AutomationProperties.Name="Licence status">
+                    <TextBlock x:Name="LicenseText" Text="Free" Style="{StaticResource SpacefulPillTextStyle}" />
+                </Button>
+                <Border x:Name="DevBadge" Visibility="Collapsed" Style="{StaticResource SpacefulPillStyle}" Background="{ThemeResource SpacefulAccentSubtleBrush}"
+                        ToolTipService.ToolTip="Debug build: Microsoft Store purchases are simulated in memory. Not present in Store builds.">
+                    <TextBlock Text="Development licensing" Style="{StaticResource SpacefulPillTextStyle}" Foreground="{ThemeResource SpacefulAccentTextBrush}" />
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <NavigationView
+            x:Name="Nav"
+            Grid.Row="1"
+            PaneDisplayMode="Left"
+            OpenPaneLength="228"
+            CompactModeThresholdWidth="900"
+            ExpandedModeThresholdWidth="1100"
+            IsBackButtonVisible="Collapsed"
+            IsSettingsVisible="False"
+            IsPaneToggleButtonVisible="True"
+            IsTitleBarAutoPaddingEnabled="False"
+            SelectionChanged="Nav_SelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Home" Tag="dashboard" ToolTipService.ToolTip="Home (Ctrl+1)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Explore" Tag="explorer" ToolTipService.ToolTip="Explore (Ctrl+2)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8B7;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Storage" Tag="analyzer" ToolTipService.ToolTip="Storage analysis (Ctrl+3)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xEB05;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItemSeparator />
+                <NavigationViewItem Content="Large files" Tag="largefiles" ToolTipService.ToolTip="Large files (Ctrl+4)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE7C3;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Duplicates" Tag="duplicates" ToolTipService.ToolTip="Duplicates (Ctrl+5)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8C8;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Organise" Tag="organise" ToolTipService.ToolTip="Organise (Ctrl+6)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8CB;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="Settings" Tag="settings" ToolTipService.ToolTip="Settings (Ctrl+,)">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE713;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <!-- Content surface: one quiet layer above Mica, Windows 11 style. -->
+            <Border Background="{ThemeResource SpacefulSurfaceBrush}" BorderBrush="{ThemeResource SpacefulStrokeBrush}"
+                    BorderThickness="1,1,0,0" CornerRadius="8,0,0,0">
+                <Frame x:Name="ContentFrame" />
+            </Border>
+        </NavigationView>
+    </Grid>
+</Window>

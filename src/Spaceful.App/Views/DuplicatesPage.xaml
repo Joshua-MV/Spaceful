@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Spaceful.App.Views.DuplicatesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Spaceful.App.ViewModels"
+    xmlns:views="using:Spaceful.App.Views"
+    xmlns:infra="using:Spaceful.App.Infrastructure"
+    NavigationCacheMode="Required">
+
+    <Page.Resources>
+        <DataTemplate x:Key="GroupTemplate" x:DataType="vm:DuplicateGroupRow">
+            <Grid ColumnSpacing="12" Padding="0,18,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource SpacefulTextSecondaryBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Text="{x:Bind Title}" Style="{StaticResource SpacefulCellStyle}" FontWeight="SemiBold" />
+                    <TextBlock Text="{x:Bind Detail}" Style="{StaticResource SpacefulCaptionStyle}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="FileTemplate" x:DataType="vm:DuplicateFileRow">
+            <Grid ColumnSpacing="12" Padding="28,6,0,6" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.ContextFlyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem Text="Show in Explorer" Tag="{x:Bind Path}" Click="Reveal_Click" />
+                        <MenuFlyoutItem Text="Open" Tag="{x:Bind Path}" Click="Open_Click" />
+                    </MenuFlyout>
+                </Grid.ContextFlyout>
+                <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}" MinWidth="0" Padding="0"
+                          IsEnabled="{x:Bind CanSelect}"
+                          AutomationProperties.Name="{x:Bind Path}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind Folder}" Style="{StaticResource SpacefulCellStyle}" ToolTipService.ToolTip="{x:Bind Path}" />
+                <TextBlock Grid.Column="2" Text="{x:Bind ModifiedText}" Style="{StaticResource SpacefulCellNumberStyle}" />
+                <Button Grid.Column="3" Style="{StaticResource SpacefulIconButtonStyle}" Tag="{x:Bind Path}" Click="Reveal_Click"
+                        ToolTipService.ToolTip="Show in Explorer" AutomationProperties.Name="Show in Explorer">
+                    <FontIcon Glyph="&#xE838;" FontSize="14" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+        <views:DuplicateTemplateSelector x:Key="RowSelector" GroupTemplate="{StaticResource GroupTemplate}" FileTemplate="{StaticResource FileTemplate}" />
+    </Page.Resources>
+
+    <Grid x:Name="PageRoot" MaxWidth="{StaticResource SpacefulContentMaxWidth}" Padding="{StaticResource SpacefulPagePadding}" RowSpacing="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="Duplicates" Style="{StaticResource SpacefulPageTitleStyle}" />
+                <Border Style="{StaticResource SpacefulPillStyle}" Visibility="{x:Bind ViewModel.IsLocked, Mode=OneWay}" Margin="0,4,0,0">
+                    <TextBlock Text="Premium" Style="{StaticResource SpacefulPillTextStyle}" />
+                </Border>
+            </StackPanel>
+            <TextBlock Style="{StaticResource SpacefulPageSubtitleStyle}"
+                       Text="Find files with exactly the same contents, whatever they're called. Spaceful compares the bytes themselves, so a file is never flagged just because of its name." />
+        </StackPanel>
+
+        <!-- Setup -->
+        <StackPanel Grid.Row="1" Spacing="14" Visibility="{x:Bind infra:Fmt.Hide(ViewModel.IsScanning), Mode=OneWay}">
+            <TextBlock Text="Folders to search" Style="{StaticResource SpacefulLabelStyle}" />
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Folders}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Border Background="{ThemeResource SpacefulPillBrush}" CornerRadius="{StaticResource SpacefulRadius}" Padding="10,4,4,4">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE8B7;" FontSize="13" Foreground="{ThemeResource SpacefulTextSecondaryBrush}" />
+                                <TextBlock Text="{x:Bind}" FontSize="13" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind}" />
+                                <Button Style="{StaticResource SpacefulIconButtonStyle}" Width="24" Height="24" Tag="{x:Bind}" Click="RemoveFolder_Click"
+                                        AutomationProperties.Name="Remove folder" ToolTipService.ToolTip="Remove">
+                                    <FontIcon Glyph="&#xE711;" FontSize="10" />
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Click="{x:Bind ViewModel.AddFolderAsync}" AutomationProperties.Name="Add folder…">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE710;" FontSize="12" />
+                        <TextBlock Text="Add folder…" />
+                    </StackPanel>
+                </Button>
+                <DropDownButton Content="Options">
+                    <DropDownButton.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedLeft">
+                            <StackPanel Spacing="14" Width="280">
+                                <TextBlock Style="{StaticResource SpacefulCaptionStyle}" TextWrapping="WrapWholeWords" TextTrimming="None"
+                                           Text="Advanced options are part of Premium." Visibility="{x:Bind infra:Fmt.Hide(ViewModel.CanUseAdvancedOptions), Mode=OneWay}" />
+                                <NumberBox Header="Ignore files smaller than (KB)" Minimum="1" Maximum="10485760" SpinButtonPlacementMode="Compact"
+                                           Value="{x:Bind ViewModel.MinimumSizeKb, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanUseAdvancedOptions, Mode=OneWay}" />
+                                <CheckBox Content="Skip developer folders (node_modules, .git…)" IsChecked="{x:Bind ViewModel.SkipDependencyFolders, Mode=TwoWay}"
+                                          ToolTipService.ToolTip="Removing files from these folders can break software projects." />
+                                <CheckBox Content="Include hidden files" IsChecked="{x:Bind ViewModel.IncludeHidden, Mode=TwoWay}"
+                                          IsEnabled="{x:Bind ViewModel.CanUseAdvancedOptions, Mode=OneWay}" />
+                            </StackPanel>
+                        </Flyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+                <Button Style="{StaticResource AccentButtonStyle}" MinWidth="130" Content="Find duplicates"
+                        Click="{x:Bind ViewModel.ScanAsync}" IsEnabled="{x:Bind ViewModel.HasFolders, Mode=OneWay}">
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="F5" />
+                    </Button.KeyboardAccelerators>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Scanning -->
+        <StackPanel Grid.Row="1" Spacing="14" Visibility="{x:Bind ViewModel.IsScanning, Mode=OneWay}">
+            <TextBlock Text="{x:Bind ViewModel.ProgressHeadline, Mode=OneWay}" Style="{StaticResource SpacefulSectionTitleStyle}" />
+            <ProgressBar IsIndeterminate="{x:Bind ViewModel.ProgressIndeterminate, Mode=OneWay}" Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}"
+                         ShowPaused="{x:Bind ViewModel.IsPaused, Mode=OneWay}" />
+            <TextBlock Text="{x:Bind ViewModel.ProgressDetail, Mode=OneWay}" Style="{StaticResource SpacefulSecondaryStyle}" />
+            <TextBlock Text="{x:Bind ViewModel.ProgressPath, Mode=OneWay}" Style="{StaticResource SpacefulCaptionStyle}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="{x:Bind ViewModel.PauseLabel, Mode=OneWay}" Click="{x:Bind ViewModel.TogglePause}" MinWidth="96" />
+                <Button Content="Cancel" Click="{x:Bind ViewModel.Cancel}" MinWidth="96">
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="Escape" />
+                    </Button.KeyboardAccelerators>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Summary -->
+        <StackPanel Grid.Row="2" Spacing="10">
+            <InfoBar Severity="Error" Title="Search didn't complete" Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                     IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}" CloseButtonClick="{x:Bind ViewModel.DismissError}" />
+            <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.HasResult, Mode=OneWay}">
+                <TextBlock Text="{x:Bind ViewModel.HeadlineText, Mode=OneWay}" Style="{StaticResource SpacefulMetricSmallStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.SummaryText, Mode=OneWay}" Style="{StaticResource SpacefulCaptionStyle}" TextWrapping="WrapWholeWords" TextTrimming="None" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{x:Bind ViewModel.HasGroups, Mode=OneWay}">
+                <TextBlock Text="Select all except:" Style="{StaticResource SpacefulSecondaryStyle}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <Button Content="Newest" Click="{x:Bind ViewModel.KeepNewest}" ToolTipService.ToolTip="Keep the most recently modified copy in each group" />
+                <Button Content="Oldest" Click="{x:Bind ViewModel.KeepOldest}" ToolTipService.ToolTip="Keep the oldest copy in each group" />
+                <Button Content="Shortest path" Click="{x:Bind ViewModel.KeepShortestPath}" ToolTipService.ToolTip="Keep the copy with the shortest location in each group" />
+                <Button Content="Clear" Click="{x:Bind ViewModel.ClearSelection}" Style="{StaticResource SpacefulQuietButtonStyle}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Results -->
+        <Grid Grid.Row="3">
+            <ListView ItemsSource="{x:Bind ViewModel.Rows}" ItemTemplateSelector="{StaticResource RowSelector}" SelectionMode="None"
+                      ItemContainerStyle="{StaticResource SpacefulListItemStyle}" Visibility="{x:Bind ViewModel.HasGroups, Mode=OneWay}" />
+            <StackPanel Spacing="8" MaxWidth="420" HorizontalAlignment="Left" VerticalAlignment="Top" Padding="0,8"
+                        Visibility="{x:Bind ViewModel.ShowNoDuplicates, Mode=OneWay}">
+                <FontIcon Glyph="&#xE73E;" FontSize="26" HorizontalAlignment="Left" Foreground="{ThemeResource SpacefulAccentBrush}" />
+                <TextBlock Text="Every file is one of a kind" Style="{StaticResource SpacefulSectionTitleStyle}" Margin="0,6,0,0" />
+                <TextBlock Text="No files with identical contents were found in these folders." Style="{StaticResource SpacefulSecondaryStyle}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Action bar -->
+        <Grid Grid.Row="4" ColumnSpacing="10" Visibility="{x:Bind ViewModel.HasGroups, Mode=OneWay}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <TextBlock Text="{x:Bind ViewModel.SelectionText, Mode=OneWay}" Style="{StaticResource SpacefulSecondaryStyle}"
+                           Visibility="{x:Bind ViewModel.IsUnlocked, Mode=OneWay}" />
+                <TextBlock Text="{x:Bind ViewModel.PreviewText, Mode=OneWay}" Style="{StaticResource SpacefulSecondaryStyle}"
+                           Visibility="{x:Bind ViewModel.IsLocked, Mode=OneWay}" />
+            </StackPanel>
+            <Button Grid.Column="1" Style="{StaticResource SpacefulDangerButtonStyle}" Click="{x:Bind ViewModel.RecycleSelectedAsync}" AutomationProperties.Name="Move to Recycle Bin…"
+                    IsEnabled="{x:Bind ViewModel.HasSelection, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsUnlocked, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                    <TextBlock Text="Move to Recycle Bin…" />
+                </StackPanel>
+                <Button.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="Delete" />
+                </Button.KeyboardAccelerators>
+            </Button>
+            <Button Grid.Column="1" Style="{StaticResource AccentButtonStyle}" Click="Unlock_Click" Content="Unlock all results and clean-up"
+                    Visibility="{x:Bind ViewModel.IsLocked, Mode=OneWay}" />
+        </Grid>
+    </Grid>
+</Page>

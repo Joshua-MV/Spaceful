@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Spaceful.App.Views.AnalyzerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Spaceful.App.ViewModels"
+    xmlns:infra="using:Spaceful.App.Infrastructure"
+    xmlns:controls="using:Spaceful.App.Controls"
+    xmlns:analysis="using:Spaceful.Core.Analysis"
+    NavigationCacheMode="Required">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="{StaticResource SpacefulContentMaxWidth}" Padding="{StaticResource SpacefulPagePadding}" Spacing="28">
+
+            <!-- Header -->
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Storage" Style="{StaticResource SpacefulPageTitleStyle}" />
+                    <TextBlock Style="{StaticResource SpacefulPageSubtitleStyle}"
+                               Text="See exactly what's using space on a drive or in a folder. Analysis only reads; nothing is changed." />
+                </StackPanel>
+                <DropDownButton Grid.Column="1" VerticalAlignment="Top" AutomationProperties.Name="Export report" Visibility="{x:Bind ViewModel.HasResult, Mode=OneWay}"
+                                IsEnabled="{x:Bind infra:Fmt.Not(ViewModel.IsScanning), Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xEDE1;" FontSize="14" />
+                        <TextBlock Text="Export report" />
+                    </StackPanel>
+                    <DropDownButton.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuFlyoutItem Text="Web page (.html)" Click="ExportHtml_Click">
+                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE774;" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Spreadsheet (.csv)" Click="ExportCsv_Click">
+                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE9F9;" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                        </MenuFlyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+            </Grid>
+
+            <!-- Location picker -->
+            <StackPanel Spacing="12" Visibility="{x:Bind infra:Fmt.Hide(ViewModel.IsScanning), Mode=OneWay}">
+                <TextBlock Text="Choose what to analyse" Style="{StaticResource SpacefulLabelStyle}" />
+                <ItemsView x:Name="DriveList" ItemsSource="{x:Bind ViewModel.Drives}" SelectionMode="None" IsItemInvokedEnabled="True" ItemInvoked="DriveList_ItemInvoked">
+                    <ItemsView.Layout>
+                        <UniformGridLayout MinItemWidth="240" MinItemHeight="76" MinColumnSpacing="10" MinRowSpacing="10" ItemsStretch="Fill" />
+                    </ItemsView.Layout>
+                    <ItemsView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DriveOption">
+                            <ItemContainer AutomationProperties.Name="{x:Bind Title}">
+                                <Border Style="{StaticResource SpacefulPanelStyle}" Padding="16,12">
+                                    <Grid ColumnSpacing="14" RowSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xEDA2;" FontSize="20" Foreground="{ThemeResource SpacefulTextSecondaryBrush}" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Spacing="6">
+                                            <TextBlock Text="{x:Bind Title}" Style="{StaticResource SpacefulCellStyle}" FontWeight="SemiBold" />
+                                            <ProgressBar Value="{x:Bind UsedFraction}" Maximum="1" Height="4" MinHeight="4" CornerRadius="2" />
+                                            <TextBlock Text="{x:Bind Detail}" Style="{StaticResource SpacefulCaptionStyle}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </ItemContainer>
+                        </DataTemplate>
+                    </ItemsView.ItemTemplate>
+                </ItemsView>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Click="ChooseFolder_Click" AutomationProperties.Name="Choose a folder…">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE838;" FontSize="14" />
+                            <TextBlock Text="Choose a folder…" />
+                        </StackPanel>
+                        <Button.KeyboardAccelerators>
+                            <KeyboardAccelerator Key="O" Modifiers="Control" />
+                        </Button.KeyboardAccelerators>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Scanning -->
+            <StackPanel Spacing="14" Visibility="{x:Bind ViewModel.IsScanning, Mode=OneWay}">
+                <TextBlock Text="{x:Bind ViewModel.ProgressHeadline, Mode=OneWay}" Style="{StaticResource SpacefulSectionTitleStyle}" />
+                <ProgressBar IsIndeterminate="{x:Bind ViewModel.ProgressIndeterminate, Mode=OneWay}" Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}"
+                             ShowPaused="{x:Bind ViewModel.IsPaused, Mode=OneWay}" />
+                <TextBlock Text="{x:Bind ViewModel.ProgressDetail, Mode=OneWay}" Style="{StaticResource SpacefulSecondaryStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.ProgressPath, Mode=OneWay}" Style="{StaticResource SpacefulCaptionStyle}" TextTrimming="CharacterEllipsis" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Click="{x:Bind ViewModel.TogglePause}" MinWidth="96" AutomationProperties.Name="{x:Bind ViewModel.PauseLabel, Mode=OneWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="{x:Bind ViewModel.PauseGlyph, Mode=OneWay}" FontSize="12" />
+                            <TextBlock Text="{x:Bind ViewModel.PauseLabel, Mode=OneWay}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Content="Cancel" Click="{x:Bind ViewModel.Cancel}" MinWidth="96">
+                        <Button.KeyboardAccelerators>
+                            <KeyboardAccelerator Key="Escape" />
+                        </Button.KeyboardAccelerators>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+
+            <InfoBar Severity="Error" Title="Analysis didn't complete" Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                     IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}" CloseButtonClick="{x:Bind ViewModel.DismissError}" />
+
+            <!-- Empty state -->
+            <StackPanel Spacing="8" Padding="0,24" HorizontalAlignment="Left" MaxWidth="440"
+                        Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay}">
+                <FontIcon Glyph="&#xEB05;" FontSize="28" HorizontalAlignment="Left" Foreground="{ThemeResource SpacefulTextTertiaryBrush}" />
+                <TextBlock Text="No analysis yet" Style="{StaticResource SpacefulSectionTitleStyle}" Margin="0,8,0,0" />
+                <TextBlock Style="{StaticResource SpacefulSecondaryStyle}"
+                           Text="Pick a drive or folder above. Spaceful reads file sizes only — it never opens your files' contents during analysis, and nothing leaves your PC." />
+            </StackPanel>
+
+            <!-- Results -->
+            <StackPanel Spacing="28" Visibility="{x:Bind ViewModel.HasResult, Mode=OneWay}">
+                <StackPanel Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="56">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Total size" Style="{StaticResource SpacefulLabelStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.TotalText, Mode=OneWay}" Style="{StaticResource SpacefulMetricStyle}" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Files" Style="{StaticResource SpacefulLabelStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.FilesText, Mode=OneWay}" Style="{StaticResource SpacefulMetricStyle}" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Folders" Style="{StaticResource SpacefulLabelStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.FoldersText, Mode=OneWay}" Style="{StaticResource SpacefulMetricStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="{x:Bind ViewModel.SummaryText, Mode=OneWay}" Style="{StaticResource SpacefulCaptionStyle}" />
+                    <InfoBar Severity="Informational" IsClosable="False" Message="{x:Bind ViewModel.NoticeText, Mode=OneWay}"
+                             IsOpen="{x:Bind ViewModel.HasNotice, Mode=OneWay}" />
+                </StackPanel>
+
+                <!-- Treemap -->
+                <StackPanel Spacing="10">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource SpacefulIconButtonStyle}" Click="{x:Bind ViewModel.Up}" ToolTipService.ToolTip="Up one level (Alt+Up)"
+                                AutomationProperties.Name="Up one level" Visibility="{x:Bind ViewModel.CanDrillDown, Mode=OneWay}">
+                            <FontIcon Glyph="&#xE74A;" FontSize="14" />
+                            <Button.KeyboardAccelerators>
+                                <KeyboardAccelerator Key="Up" Modifiers="Menu" />
+                            </Button.KeyboardAccelerators>
+                        </Button>
+                        <BreadcrumbBar Grid.Column="1" x:Name="Trail" ItemsSource="{x:Bind ViewModel.Trail}" ItemClicked="Trail_ItemClicked" VerticalAlignment="Center" />
+                        <HyperlinkButton Grid.Column="2" Style="{StaticResource SpacefulLinkButtonStyle}" Click="Unlock_Click"
+                                         Visibility="{x:Bind infra:Fmt.Hide(ViewModel.CanDrillDown), Mode=OneWay}"
+                                         Content="Explore inside folders with Premium" />
+                    </Grid>
+                    <Border Style="{StaticResource SpacefulPanelStyle}" Padding="6" Height="400">
+                        <controls:TreemapView x:Name="Map" />
+                    </Border>
+                </StackPanel>
+
+                <!-- Ranked lists -->
+                <StackPanel Spacing="8">
+                    <StackPanel x:Name="ListSelector" Orientation="Horizontal" Spacing="4" AutomationProperties.Name="Show">
+                        <RadioButton GroupName="AnalyzerLists" Content="Largest folders" IsChecked="True" Tag="0" Style="{StaticResource SpacefulTabStyle}" Checked="ListTab_Checked" />
+                        <RadioButton GroupName="AnalyzerLists" Content="Largest files" Tag="1" Style="{StaticResource SpacefulTabStyle}" Checked="ListTab_Checked" />
+                        <RadioButton GroupName="AnalyzerLists" Content="By type" Tag="2" Style="{StaticResource SpacefulTabStyle}" Checked="ListTab_Checked" />
+                        <RadioButton GroupName="AnalyzerLists" Content="By extension" Tag="3" Style="{StaticResource SpacefulTabStyle}" Checked="ListTab_Checked" />
+                    </StackPanel>
+
+                    <ListView x:Name="FolderList" ItemsSource="{x:Bind ViewModel.LargestFolders}" SelectionMode="None" IsItemClickEnabled="False"
+                              ItemContainerStyle="{StaticResource SpacefulListItemStyle}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FolderRow">
+                                <Grid ColumnSpacing="16" Padding="0,8" Background="Transparent">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="128" />
+                                        <ColumnDefinition Width="92" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem Text="Show in storage map" Tag="{x:Bind Path}" Click="ShowInMap_Click" />
+                                            <MenuFlyoutItem Text="Show in Explorer" Tag="{x:Bind Path}" Click="Reveal_Click" />
+                                            <MenuFlyoutItem Text="Browse in Spaceful" Tag="{x:Bind Path}" Click="Browse_Click" />
+                                            <MenuFlyoutItem Text="Analyse this folder" Tag="{x:Bind Path}" Click="AnalyseFolder_Click" />
+                                        </MenuFlyout>
+                                    </Grid.ContextFlyout>
+                                    <FontIcon Glyph="&#xE8B7;" FontSize="16" Foreground="{ThemeResource SpacefulTextSecondaryBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="1">
+                                        <TextBlock Text="{x:Bind Name}" Style="{StaticResource SpacefulCellStyle}" />
+                                        <TextBlock Text="{x:Bind Path}" Style="{StaticResource SpacefulCaptionStyle}" />
+                                    </StackPanel>
+                                    <Grid Grid.Column="2" Height="4" CornerRadius="2" Background="{ThemeResource SpacefulTrackBrush}" VerticalAlignment="Center">
+                                        <Border Width="{x:Bind BarWidth}" HorizontalAlignment="Left" Background="{ThemeResource SpacefulAccentBrush}" CornerRadius="2" />
+                                    </Grid>
+                                    <TextBlock Grid.Column="3" Text="{x:Bind FilesText}" Style="{StaticResource SpacefulCellNumberStyle}" />
+                                    <TextBlock Grid.Column="4" Text="{x:Bind SizeText}" Style="{StaticResource SpacefulCellNumberStyle}" Foreground="{ThemeResource SpacefulTextPrimaryBrush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <ListView x:Name="FileList" ItemsSource="{x:Bind ViewModel.LargestFiles}" SelectionMode="None" Visibility="Collapsed"
+                              ItemContainerStyle="{StaticResource SpacefulListItemStyle}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FileRow">
+                                <Grid ColumnSpacing="16" Padding="0,8" Background="Transparent">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem Text="Show in Explorer" Tag="{x:Bind Path}" Click="Reveal_Click" />
+                                            <MenuFlyoutItem Text="Open" Tag="{x:Bind Path}" Click="Open_Click" />
+                                        </MenuFlyout>
+                                    </Grid.ContextFlyout>
+                                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource SpacefulTextSecondaryBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="1">
+                                        <TextBlock Text="{x:Bind Name}" Style="{StaticResource SpacefulCellStyle}" />
+                                        <TextBlock Text="{x:Bind Folder}" Style="{StaticResource SpacefulCaptionStyle}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{x:Bind ModifiedText}" Style="{StaticResource SpacefulCellNumberStyle}" />
+                                    <TextBlock Grid.Column="3" Text="{x:Bind SizeText}" Style="{StaticResource SpacefulCellNumberStyle}" Foreground="{ThemeResource SpacefulTextPrimaryBrush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <ListView x:Name="TypeList" ItemsSource="{x:Bind ViewModel.Categories}" SelectionMode="None" Visibility="Collapsed"
+                              ItemContainerStyle="{StaticResource SpacefulListItemStyle}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CategoryRow">
+                                <Grid ColumnSpacing="16" Padding="0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="64" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse Width="10" Height="10" Fill="{x:Bind Swatch}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind Name}" Style="{StaticResource SpacefulCellStyle}" />
+                                    <TextBlock Grid.Column="2" Text="{x:Bind FilesText}" Style="{StaticResource SpacefulCellNumberStyle}" />
+                                    <TextBlock Grid.Column="3" Text="{x:Bind PercentText}" Style="{StaticResource SpacefulCellNumberStyle}" />
+                                    <TextBlock Grid.Column="4" Text="{x:Bind SizeText}" Style="{StaticResource SpacefulCellNumberStyle}" Foreground="{ThemeResource SpacefulTextPrimaryBrush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <ListView x:Name="ExtensionList" ItemsSource="{x:Bind ViewModel.Extensions}" SelectionMode="None" Visibility="Collapsed"
+                              ItemContainerStyle="{StaticResource SpacefulListItemStyle}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ExtensionRow">
+                                <Grid ColumnSpacing="16" Padding="0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="64" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Bind Name}" Style="{StaticResource SpacefulCellStyle}" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind FilesText}" Style="{StaticResource SpacefulCellNumberStyle}" />
+                                    <TextBlock Grid.Column="2" Text="{x:Bind PercentText}" Style="{StaticResource SpacefulCellNumberStyle}" />
+                                    <TextBlock Grid.Column="3" Text="{x:Bind SizeText}" Style="{StaticResource SpacefulCellNumberStyle}" Foreground="{ThemeResource SpacefulTextPrimaryBrush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <Grid Padding="12,10" CornerRadius="{StaticResource SpacefulRadius}" Background="{ThemeResource SpacefulSurfaceSunkenBrush}"
+                          Visibility="{x:Bind ViewModel.IsLimited, Mode=OneWay}" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource SpacefulSecondaryStyle}" VerticalAlignment="Center"
+                                   Text="The free version shows the top 10 of each list. Totals above always cover everything." />
+                        <HyperlinkButton Grid.Column="1" Content="See all with Premium" Style="{StaticResource SpacefulLinkButtonStyle}" Click="Unlock_Click" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,31 @@
+<Project>
+  <!-- Shared build settings for every Spaceful project. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Company>Spaceful</Company>
+    <Product>Spaceful</Product>
+    <Copyright>Copyright © Spaceful</Copyright>
+    <!-- Single source of truth for the version. Package.appxmanifest is stamped from this during MSIX builds. -->
+    <VersionPrefix>1.0.0</VersionPrefix>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <!-- Dependency vulnerability checks run on every restore. -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <Deterministic>true</Deterministic>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!--
+    Privacy: compilers embed absolute build paths (which contain the developer's Windows user name)
+    into DLLs and PDBs. Release builds rewrite them to a neutral prefix so published packages reveal
+    nothing about the machine they were built on. Verified by tools/Verify-Release.ps1.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <PathMap>$(MSBuildThisFileDirectory)=/spaceful/</PathMap>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+</Project>

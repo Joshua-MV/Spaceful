@@ -1,0 +1,26 @@
+﻿SHORT TITLE (if the page has this field):
+Spaceful – Organise & Clean Up Your PC
+
+SHORT DESCRIPTION (if the page has this field):
+See what's filling your PC, find duplicate and oversized files, and tidy messy folders — with a preview before anything changes and one-click undo. Everything happens on your PC: no account, no tracking, no uploads.
+
+SEARCH TERMS (one per box, up to 7):
+disk space analyzer
+duplicate file finder
+free up space
+organise files
+organize files
+large file finder
+storage cleaner
+
+COPYRIGHT AND TRADEMARK INFO:
+© 2026 Joshua Varghese. All rights reserved.
+
+DEVELOPED BY:
+Joshua Varghese
+
+WHAT'S NEW IN THIS VERSION:
+(leave empty - this is the first version)
+
+ADDITIONAL LICENSE TERMS:
+(leave empty)

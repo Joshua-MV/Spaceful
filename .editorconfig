@@ -1,0 +1,15 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+charset = utf-8
+
+[*.{xaml,csproj,props,xml,appxmanifest}]
+indent_style = space
+indent_size = 4
+
+# XAML-generated code: x:Bind event bindings to Task-returning view-model methods are
+# intentionally fire-and-forget (those methods handle their own errors).
+[**/obj/**/*.g.cs]
+dotnet_diagnostic.CS4014.severity = none

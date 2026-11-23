@@ -1,0 +1,28 @@
+﻿Spaceful shows you exactly where your storage has gone and helps you get it back — calmly, safely and privately.
+
+UNDERSTAND YOUR STORAGE
+Analyze any drive or folder in seconds. A clear storage map shows what's taking up space, with your largest folders, largest files and a breakdown by type: video, photos, music, documents, archives, installers, apps and system files.
+
+FIND DUPLICATES — FOR REAL
+Spaceful compares file contents, not names, so it only finds true copies. Pick which copy to keep (newest, oldest or shortest path) and move the extras to the Recycle Bin. It always keeps at least one copy.
+
+FIND THE BIG FILES
+List the files above any size, filter by type or age, and clear out old downloads, videos and disk images.
+
+ORGANIZE IN ONE CLICK
+Tidy your Downloads or sort any folder into Documents, Images, Video, Audio, Archives and more. You see every move before it happens, nothing is overwritten, and every change can be undone.
+
+A BETTER WAY TO BROWSE
+A fast, clean file browser with search, filters, sorting, list and grid views and a details panel.
+
+SAFE BY DESIGN
+• Deletions always go to the Recycle Bin, after a confirmation that lists every file
+• Windows, Program Files and app folders are protected
+• Programs and scripts are never opened from Spaceful
+• Nothing is ever scanned unless you ask
+
+PRIVATE BY DESIGN
+Spaceful works entirely on your PC. No account, no ads, no analytics, no telemetry. Your file names, folders and contents never leave your computer.
+
+FREE AND PREMIUM
+The free version gives you full storage analysis, the file browser, large-file finding and previews of every tool. Spaceful Premium is a one-time purchase — no subscription — that unlocks the full duplicate finder, organization rules, unlimited results, storage-map drill-down, batch clean-up and exportable reports.

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Spaceful.App/Spaceful.App.csproj" />
+    <Project Path="src/Spaceful.Core/Spaceful.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Spaceful.Core.Tests/Spaceful.Core.Tests.csproj" />
+  </Folder>
+</Solution>

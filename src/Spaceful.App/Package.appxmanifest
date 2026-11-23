@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX manifest for Microsoft Store submission.
+  Before the first submission, replace the Identity Name/Publisher and PublisherDisplayName with
+  the exact values from Partner Center → Product identity (see MICROSOFT_STORE_RELEASE.md).
+-->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap rescap">
+  <Identity Name="JoshuaVarghese.Spaceful" Publisher="CN=9984694D-10C8-4BCA-9DC8-93575E374E0A" Version="1.0.0.0" />
+  <Properties>
+    <DisplayName>Spaceful</DisplayName>
+    <PublisherDisplayName>Joshua Varghese</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Understand and organise the files on your PC. Storage analysis, duplicate finder, large-file finder and smart organisation — all processed locally.</Description>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-GB" />
+    <Resource Language="en-US" />
+  </Resources>
+  <Applications>
+    <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
+      <uap:VisualElements DisplayName="Spaceful" Description="Understand and organise the files on your PC." BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\SmallTile.png" Square310x310Logo="Assets\LargeTile.png" ShortName="Spaceful">
+          <uap:ShowNameOnTiles>
+            <uap:ShowOn Tile="square150x150Logo" />
+            <uap:ShowOn Tile="wide310x150Logo" />
+            <uap:ShowOn Tile="square310x310Logo" />
+          </uap:ShowNameOnTiles>
+        </uap:DefaultTile>
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#1C1C1D" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+  <!--
+    runFullTrust is required for every packaged WinUI 3 desktop app. It is what lets Spaceful use
+    normal Win32 file APIs on folders the user chooses; no broadFileSystemAccess, internet-client
+    server, or other capabilities are requested. Licence checks go through the Store service.
+  -->
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

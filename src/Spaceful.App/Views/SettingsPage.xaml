@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Spaceful.App.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Page.Resources>
+        <Style x:Key="SettingRowStyle" TargetType="Grid">
+            <Setter Property="Padding" Value="0,14" />
+            <Setter Property="ColumnSpacing" Value="24" />
+            <Setter Property="BorderBrush" Value="{ThemeResource SpacefulStrokeBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="820" HorizontalAlignment="Left" Padding="{StaticResource SpacefulPagePadding}" Spacing="36">
+            <TextBlock Text="Settings" Style="{StaticResource SpacefulPageTitleStyle}" />
+
+            <!-- Premium -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Spaceful Premium" Style="{StaticResource SpacefulSectionTitleStyle}" Margin="0,0,0,6" />
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock x:Name="LicenseTitle" Text="Free" Style="{StaticResource SpacefulBodyStyle}" FontWeight="SemiBold" />
+                        <TextBlock x:Name="LicenseDetail" Style="{StaticResource SpacefulSecondaryStyle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button x:Name="RestoreButton" Content="Restore purchase" Click="Restore_Click" />
+                        <Button x:Name="BuyButton" Content="Get Premium" Style="{StaticResource AccentButtonStyle}" Click="Buy_Click" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <!-- Appearance -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Appearance" Style="{StaticResource SpacefulSectionTitleStyle}" Margin="0,0,0,6" />
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Theme" Style="{StaticResource SpacefulBodyStyle}" />
+                        <TextBlock Text="Follow Windows, or always use light or dark." Style="{StaticResource SpacefulSecondaryStyle}" />
+                    </StackPanel>
+                    <ComboBox x:Name="ThemeBox" Grid.Column="1" MinWidth="200" VerticalAlignment="Center" SelectionChanged="ThemeBox_SelectionChanged" AutomationProperties.Name="Theme">
+                        <x:String>Use Windows setting</x:String>
+                        <x:String>Light</x:String>
+                        <x:String>Dark</x:String>
+                    </ComboBox>
+                </Grid>
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="File sizes" Style="{StaticResource SpacefulBodyStyle}" />
+                        <TextBlock Text="Windows counts 1 KB as 1,024 bytes; drive makers use 1,000." Style="{StaticResource SpacefulSecondaryStyle}" />
+                    </StackPanel>
+                    <ComboBox x:Name="UnitsBox" Grid.Column="1" MinWidth="200" VerticalAlignment="Center" SelectionChanged="UnitsBox_SelectionChanged" AutomationProperties.Name="File size units">
+                        <x:String>Like Windows (1 KB = 1,024 bytes)</x:String>
+                        <x:String>Decimal (1 KB = 1,000 bytes)</x:String>
+                    </ComboBox>
+                </Grid>
+            </StackPanel>
+
+            <!-- Scanning -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Scanning" Style="{StaticResource SpacefulSectionTitleStyle}" Margin="0,0,0,6" />
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="8">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Default locations" Style="{StaticResource SpacefulBodyStyle}" />
+                            <TextBlock Text="Where Large files and Duplicates look first. Nothing is scanned until you start a scan." Style="{StaticResource SpacefulSecondaryStyle}" />
+                        </StackPanel>
+                        <StackPanel x:Name="LocationsPanel" Spacing="4" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Add…" VerticalAlignment="Top" Click="AddLocation_Click" />
+                </Grid>
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="8">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Excluded folders" Style="{StaticResource SpacefulBodyStyle}" />
+                            <TextBlock Text="Never scanned. Windows, Program Files and app data are always skipped when looking for files to clean up." Style="{StaticResource SpacefulSecondaryStyle}" />
+                        </StackPanel>
+                        <StackPanel x:Name="ExclusionsPanel" Spacing="4" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Add…" VerticalAlignment="Top" Click="AddExclusion_Click" />
+                </Grid>
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Show hidden files" Style="{StaticResource SpacefulBodyStyle}" />
+                        <TextBlock Text="Include hidden items in Explore and Large files. Storage analysis always counts them so totals stay accurate." Style="{StaticResource SpacefulSecondaryStyle}" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="HiddenToggle" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="HiddenToggle_Toggled" AutomationProperties.Name="Show hidden files" />
+                </Grid>
+            </StackPanel>
+
+            <!-- Start-up and notifications -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Start-up and notifications" Style="{StaticResource SpacefulSectionTitleStyle}" Margin="0,0,0,6" />
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Open Spaceful on" Style="{StaticResource SpacefulBodyStyle}" />
+                        <TextBlock Text="Spaceful never starts with Windows or runs in the background." Style="{StaticResource SpacefulSecondaryStyle}" />
+                    </StackPanel>
+                    <ComboBox x:Name="StartPageBox" Grid.Column="1" MinWidth="200" VerticalAlignment="Center" SelectionChanged="StartPageBox_SelectionChanged" AutomationProperties.Name="Start page">
+                        <x:String>Home</x:String>
+                        <x:String>Explore</x:String>
+                        <x:String>Storage</x:String>
+                    </ComboBox>
+                </Grid>
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Remember window size" Style="{StaticResource SpacefulBodyStyle}" VerticalAlignment="Center" />
+                    <ToggleSwitch x:Name="WindowToggle" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="WindowToggle_Toggled" AutomationProperties.Name="Remember window size" />
+                </Grid>
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Tell me when a scan finishes" Style="{StaticResource SpacefulBodyStyle}" />
+                        <TextBlock Text="Only when Spaceful is in the background." Style="{StaticResource SpacefulSecondaryStyle}" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="NotifyToggle" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="NotifyToggle_Toggled" AutomationProperties.Name="Notify when scans finish" />
+                </Grid>
+            </StackPanel>
+
+            <!-- Privacy -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Privacy" Style="{StaticResource SpacefulSectionTitleStyle}" Margin="0,0,0,6" />
+                <TextBlock Style="{StaticResource SpacefulSecondaryStyle}" Margin="0,0,0,8"
+                           Text="Spaceful works entirely on this PC. It has no account, no analytics, no advertising and no telemetry. File names, paths, contents and reports are never sent anywhere. The only network traffic is Microsoft Store checking your Premium licence." />
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Remember recent activity" Style="{StaticResource SpacefulBodyStyle}" />
+                        <TextBlock Text="Keeps recent folders and analysis totals on this PC for the Home page." Style="{StaticResource SpacefulSecondaryStyle}" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="HistoryToggle" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="HistoryToggle_Toggled" AutomationProperties.Name="Remember recent activity" />
+                </Grid>
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Clear history" Style="{StaticResource SpacefulBodyStyle}" />
+                        <TextBlock Text="Removes recent folders and past analysis totals. Undo records for organisation are kept." Style="{StaticResource SpacefulSecondaryStyle}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Clear" VerticalAlignment="Center" Click="ClearHistory_Click" />
+                </Grid>
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Spaceful's data folder" Style="{StaticResource SpacefulBodyStyle}" />
+                        <TextBlock x:Name="DataFolderText" Style="{StaticResource SpacefulSecondaryStyle}" IsTextSelectionEnabled="True" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Open" VerticalAlignment="Center" Click="OpenDataFolder_Click" />
+                </Grid>
+            </StackPanel>
+
+            <!-- Developer licensing (Debug builds only) -->
+            <StackPanel x:Name="DeveloperSection" Spacing="4" Visibility="Collapsed">
+                <TextBlock Text="Developer licensing" Style="{StaticResource SpacefulSectionTitleStyle}" Margin="0,0,0,6" />
+                <TextBlock Style="{StaticResource SpacefulSecondaryStyle}" Margin="0,0,0,8"
+                           Text="This Debug build has no Store identity, so Store responses are simulated in memory. Nothing is saved; restarting Spaceful returns to Free. This section does not exist in Store builds." />
+                <Grid Style="{StaticResource SettingRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Next Store response" Style="{StaticResource SpacefulBodyStyle}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <ComboBox x:Name="ScenarioBox" MinWidth="220" SelectionChanged="ScenarioBox_SelectionChanged" AutomationProperties.Name="Simulated Store response" />
+                        <Button Content="Reset" Click="ResetDev_Click" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <!-- About -->
+            <StackPanel Spacing="10">
+                <TextBlock Text="About" Style="{StaticResource SpacefulSectionTitleStyle}" />
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                    <Image Source="ms-appx:///Assets/SpacefulMark.png" Width="40" Height="40" />
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="Spaceful" Style="{StaticResource SpacefulBodyStyle}" FontWeight="SemiBold" />
+                        <TextBlock x:Name="VersionText" Style="{StaticResource SpacefulSecondaryStyle}" />
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Style="{StaticResource SpacefulCaptionStyle}" TextWrapping="WrapWholeWords" TextTrimming="None"
+                           Text="Keyboard: Ctrl+1–6 switch sections · Ctrl+, opens Settings · F5 refreshes or starts a scan · Esc cancels a scan · Delete moves selected items to the Recycle Bin." />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,92 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Spaceful.App: WinUI 3 desktop application (Windows App SDK).
+
+    Two build modes:
+      • Development (default): unpackaged, self-contained Windows App SDK, so `dotnet run` works
+        without installing anything. No package identity → the Microsoft Store licence is
+        unavailable, and Debug builds use the in-memory development licence simulator instead.
+      • Store (-p:SpacefulMsix=true, Release only): single-project MSIX for Partner Center.
+        Uses the real Microsoft Store licence. The development simulator is not compiled in.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>Spaceful.App</RootNamespace>
+    <AssemblyName>Spaceful</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Spaceful.ico</ApplicationIcon>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <SelfContained>true</SelfContained>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefaultLanguage>en-GB</DefaultLanguage>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningsAsErrors>$(WarningsAsErrors);CS8600;CS8602;CS8603;CS8604;CS8618;CS8625</WarningsAsErrors>
+    <PublishReadyToRun Condition="'$(Configuration)' == 'Release'">true</PublishReadyToRun>
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+
+  <!-- Development build: unpackaged, everything bundled. -->
+  <PropertyGroup Condition="'$(SpacefulMsix)' != 'true'">
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  </PropertyGroup>
+
+  <!-- Store build: MSIX for Partner Center. The Store signs the package. -->
+  <PropertyGroup Condition="'$(SpacefulMsix)' == 'true'">
+    <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <AppxBundle>Never</AppxBundle>
+    <UapAppxPackageBuildMode>StoreUpload</UapAppxPackageBuildMode>
+    <AppxPackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\AppPackages\</AppxPackageDir>
+    <GenerateTestArtifacts>false</GenerateTestArtifacts>
+    <!-- Symbol conversion needs Visual Studio tooling; Partner Center does not require it. -->
+    <AppxSymbolPackageEnabled>false</AppxSymbolPackageEnabled>
+  </PropertyGroup>
+
+  <!-- The development licence simulator exists only in Debug builds. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);SPACEFUL_DEV_LICENSING</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+    <Compile Remove="Licensing\Development\**" />
+  </ItemGroup>
+
+  <!-- Guard rail: Store packages can only ever be produced from Release. -->
+  <Target Name="SpacefulGuardStoreBuild" BeforeTargets="BeforeBuild" Condition="'$(SpacefulMsix)' == 'true'">
+    <Error Condition="'$(Configuration)' != 'Release'" Text="Spaceful MSIX packages must be built with -c Release." />
+    <Error Condition="$(DefineConstants.Contains('SPACEFUL_DEV_LICENSING'))" Text="The development licence simulator must not be compiled into a Store package." />
+    <!-- A package with placeholder IDs could never sell Premium. Set real ones with tools\Set-StoreIdentity.ps1.
+         Local test packages may pass -p:AllowPlaceholderIdentity=true; Verify-Release still refuses them. -->
+    <Error Condition="'$(AllowPlaceholderIdentity)' != 'true' And $([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)Package.appxmanifest').Contains('00000000-0000-0000-0000-000000000000'))"
+           Text="Package.appxmanifest still has the placeholder Publisher. Run tools\Set-StoreIdentity.ps1 with the values from Partner Center → Product identity." />
+    <Error Condition="'$(AllowPlaceholderIdentity)' != 'true' And $([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\Spaceful.Core\Licensing\LicenseService.cs').Contains('9PREMIUMXXXX'))"
+           Text="The Premium add-on Store ID is still the placeholder. Run tools\Set-StoreIdentity.ps1 with the add-on's Store ID from Partner Center." />
+  </Target>
+
+  <ItemGroup>
+    <Content Include="Assets\**" />
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Spaceful.Core\Spaceful.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(DisableMsixProjectCapabilityAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <ProjectCapability Include="Msix" />
+  </ItemGroup>
+
+</Project>
